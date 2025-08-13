@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สื่อการเรียนรู้คอมพิวเตอร์</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        /* Custom styles */
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+        .game-body {
+             font-family: 'Prompt', sans-serif;
+        }
+        .swal2-popup {
+            background-color: #1f2937 !important;
+            color: #e5e7eb !important;
+        }
+        .swal2-title { color: #f9fafb !important; }
+        .swal2-html-container { color: #d1d5db !important; }
+
+        /* Game Card Styles */
+        .card {
+            transition: transform 0.3s, box-shadow 0.3s, background-color 0.3s;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        .card.selected {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.7);
+            border-color: #a78bfa;
+        }
+        .card.matched {
+            transform: scale(0.95);
+            background-color: #10b981;
+            border-color: #34d399;
+            color: white;
+            opacity: 0.8;
+            cursor: default;
+        }
+        .card.incorrect {
+            animation: shake 0.5s;
+            background-color: #ef4444;
+            border-color: #f87171;
+        }
+        .explain-btn {
+            position: absolute; bottom: -10px; right: -10px;
+            background: linear-gradient(135deg, #f87171, #fb923c);
+            color: white; border-radius: 50%; width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; cursor: pointer; border: 2px solid white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease-in-out; z-index: 10;
+        }
+        .explain-btn:hover { transform: scale(1.15); }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: LOGIN VIEW (Visible by default)                        -->
+    <!-- =================================================================== -->
+    <div id="login-section" class="min-h-screen w-full flex items-center justify-center p-4 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
+        <div class="w-full max-w-lg p-6 sm:p-8 space-y-6 bg-slate-800/50 backdrop-blur-sm rounded-2xl shadow-2xl border border-slate-700/50">
+            <div class="text-center space-y-2">
+                <h1 class="text-3xl font-bold bg-gradient-to-r from-fuchsia-500 via-violet-500 to-sky-400 text-transparent bg-clip-text">
+                    ระบบบันทึกข้อมูลนักเรียน
+                </h1>
+                <p class="text-gray-400 text-sm">กรอกข้อมูลเพื่อเข้าสู่บทเรียนเกมจับคู่</p>
+            </div>
+            <form id="studentForm" class="space-y-6">
+                <div class="relative">
+                    <span class="material-icons absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">person</span>
+                    <input type="text" id="firstName" name="firstName" required class="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition duration-300 placeholder-gray-400" placeholder="ชื่อจริง">
+                </div>
+                <div class="relative">
+                    <span class="material-icons absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">person_outline</span>
+                    <input type="text" id="lastName" name="lastName" required class="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition duration-300 placeholder-gray-400" placeholder="นามสกุล">
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div class="relative flex-1">
+                        <span class="material-icons absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">school</span>
+                        <input type="text" id="className" name="className" required class="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition duration-300 placeholder-gray-400" placeholder="ห้องเรียน (เช่น ม.6/1)">
+                    </div>
+                    <div class="relative flex-1 sm:flex-none sm:w-1/3">
+                         <span class="material-icons absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">tag</span>
+                        <input type="number" id="studentId" name="studentId" required class="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition duration-300 placeholder-gray-400" placeholder="เลขที่">
+                    </div>
+                </div>
+                <div>
+                    <button type="submit" class="w-full flex items-center justify-center gap-2 text-white font-bold py-3 px-4 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 focus:outline-none focus:ring-4 focus:ring-fuchsia-500/50 transform hover:scale-105 transition-all duration-300 shadow-lg">
+                        <span class="material-icons">login</span>
+                        บันทึกและเข้าสู่เกม
+                    </button>
+                </div>
+            </form>
+            <div class="text-center pt-4">
+                <p class="text-xs text-gray-500">© FEW KUB</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: GAME VIEW (Hidden by default)                          -->
+    <!-- =================================================================== -->
+    <div id="game-section" class="hidden min-h-screen w-full flex-col items-center justify-center p-4 bg-gradient-to-br from-[#4c51bf] via-[#6b21a8] to-[#3c096c] game-body">
+        <header class="text-center mb-6">
+            <h1 class="text-4xl md:text-5xl font-bold text-white drop-shadow-lg">เกมจับคู่ส่วนประกอบคอมพิวเตอร์</h1>
+            <p id="welcome-message" class="text-purple-300 mt-2">จับคู่ให้ถูก แล้วกดปุ่ม ✨ เพื่อเรียนรู้เพิ่มเติม!</p>
+        </header>
+        <div class="flex justify-between w-full max-w-3xl mb-4 px-2">
+            <div class="text-lg">คะแนน: <span id="score" class="font-bold">0</span> / 10</div>
+            <div class="text-lg">ตอบผิด: <span id="mistakes" class="font-bold text-red-400">0</span> ครั้ง</div>
+        </div>
+        <main id="game-board" class="w-full max-w-3xl grid grid-cols-4 sm:grid-cols-5 gap-3 md:gap-4 p-4 bg-slate-900/40 backdrop-blur-sm rounded-2xl shadow-2xl border border-slate-700/50">
+            <!-- Cards will be generated by JavaScript -->
+        </main>
+        <div class="flex items-center gap-4">
+            <button id="reset-button" class="mt-6 flex items-center gap-2 text-white font-bold py-3 px-6 rounded-full bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 focus:outline-none focus:ring-4 focus:ring-violet-500/50 transform hover:scale-105 transition-all duration-300 shadow-lg">
+                <span class="material-icons">refresh</span>
+                เริ่มเกมใหม่
+            </button>
+            <button id="logout-button" class="mt-6 flex items-center gap-2 text-white font-bold py-3 px-6 rounded-full bg-gray-600 hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-500/50 transform hover:scale-105 transition-all duration-300 shadow-lg">
+                <span class="material-icons">logout</span>
+                ออกจากระบบ
+            </button>
+        </div>
+        <footer class="absolute bottom-4 text-center">
+            <p class="text-xs text-gray-400">© FEW KUB</p>
+        </footer>
+    </div>
+
+
+    <script>
+    // ===================================================================
+    // SCRIPT FOR BOTH LOGIN AND GAME
+    // ===================================================================
+
+    // --- SHARED CONFIG & ELEMENTS ---
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwz3GXEjAXnmDxzv-SSsd3Dbr8EhU5-Sjy1iYy_EgxQ7w4KSECptYWvd7O4WpjK4Yf0iA/exec";
+    const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent";
+    const API_KEY = ""; // Leave empty
+
+    const loginSection = document.getElementById('login-section');
+    const gameSection = document.getElementById('game-section');
+    const studentForm = document.getElementById('studentForm');
+    
+    // *** NEW: Variable to store the current student's row number in the sheet ***
+    let currentRowInSheet = null;
+
+
+    // --- LOGIN LOGIC ---
+    studentForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        Swal.fire({
+            title: 'กำลังบันทึกข้อมูล...',
+            text: 'กรุณารอสักครู่',
+            allowOutsideClick: false,
+            didOpen: () => { Swal.showLoading(); }
+        });
+
+        const formData = new FormData(studentForm);
+        const data = Object.fromEntries(formData.entries());
+        const callbackName = 'jsonpCallback' + Date.now();
+
+        window[callbackName] = function(response) {
+            document.body.removeChild(document.getElementById(callbackName));
+            delete window[callbackName];
+            
+            if (response.status === 'success' && response.row) {
+                // *** UPDATED: Store the row number returned from the script ***
+                currentRowInSheet = response.row; 
+                Swal.close();
+                showGameView(data.firstName);
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: response.message || "ไม่สามารถบันทึกข้อมูลได้",
+                });
+            }
+        };
+
+        // Add action=login to the request
+        const params = new URLSearchParams(data);
+        params.append('action', 'login');
+        params.append('callback', callbackName);
+        
+        const jsonpURL = `${SCRIPT_URL}?${params.toString()}`;
+        const script = document.createElement('script');
+        script.src = jsonpURL;
+        script.id = callbackName;
+        document.body.appendChild(script);
+        script.onerror = function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'การเชื่อมต่อล้มเหลว',
+                text: 'ไม่สามารถติดต่อกับเซิร์ฟเวอร์ได้',
+            });
+            document.body.removeChild(document.getElementById(callbackName));
+            delete window[callbackName];
+        };
+    });
+
+    function showGameView(studentName) {
+        loginSection.classList.add('hidden');
+        gameSection.classList.remove('hidden');
+        gameSection.classList.add('flex');
+        const welcomeMsg = document.getElementById('welcome-message');
+        welcomeMsg.textContent = `ยินดีต้อนรับ, คุณ ${studentName}! มาเริ่มเล่นเกมกันเลย`;
+        initGame();
+    }
+
+    function showLoginView() {
+        gameSection.classList.add('hidden');
+        gameSection.classList.remove('flex');
+        loginSection.classList.remove('hidden');
+        studentForm.reset(); // Clear the form on logout
+        currentRowInSheet = null; // Reset the row number
+    }
+
+    // --- GAME LOGIC ---
+    const gameBoard = document.getElementById('game-board');
+    const scoreEl = document.getElementById('score');
+    const mistakesEl = document.getElementById('mistakes');
+    const resetButton = document.getElementById('reset-button');
+    const logoutButton = document.getElementById('logout-button');
+
+    const computerParts = [
+        { id: 1, name: 'จอภาพ', emoji: '🖥️' }, { id: 2, name: 'คีย์บอร์ด', emoji: '⌨️' },
+        { id: 3, name: 'เมาส์', emoji: '🖱️' }, { id: 4, name: 'เครื่องพิมพ์', emoji: '🖨️' },
+        { id: 5, name: 'ซีพียู', emoji: '🧠' }, { id: 6, name: 'แรม', emoji: '💾' },
+        { id: 7, name: 'ฮาร์ดดิสก์', emoji: '💽' }, { id: 8, name: 'พาวเวอร์ซัพพลาย', emoji: '🔌' },
+        { id: 9, name: 'เมนบอร์ด', emoji: '<span class="material-icons text-3xl">memory</span>' },
+        { id: 10, name: 'ชุดระบายความร้อน', emoji: '💨' }
+    ];
+
+    let selectedCards = [], matchedPairs = 0, mistakes = 0, lockBoard = false;
+    const totalPairs = computerParts.length;
+
+    async function fetchWithBackoff(payload, maxRetries = 3) {
+        let attempt = 0, delay = 1000;
+        while (attempt < maxRetries) {
+            try {
+                const response = await fetch(`${API_URL}?key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (response.ok) return await response.json();
+            } catch (error) {}
+            attempt++;
+            await new Promise(resolve => setTimeout(resolve, delay));
+            delay *= 2;
+        }
+        throw new Error("API request failed.");
+    }
+
+    async function getExplanation(partName) {
+        Swal.fire({
+            title: `กำลังค้นหาข้อมูลเกี่ยวกับ '${partName}'...`,
+            text: 'AI กำลังช่วยอธิบายให้ครับ ✨',
+            allowOutsideClick: false,
+            didOpen: () => { Swal.showLoading(); }
+        });
+        const prompt = `ช่วยอธิบายหน้าที่ของ '${partName}' ในคอมพิวเตอร์แบบง่ายๆ สำหรับนักเรียนมัธยม ให้เข้าใจภายใน 2-3 ประโยค`;
+        try {
+            const result = await fetchWithBackoff({ contents: [{ role: "user", parts: [{ text: prompt }] }] });
+            const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            Swal.fire({
+                title: `✨ ${partName} คืออะไร?`,
+                html: `<p class="text-left">${text ? text.replace(/\n/g, '<br>') : 'ขออภัย ไม่พบข้อมูล'}</p>`,
+                icon: 'info'
+            });
+        } catch (error) {
+            Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: 'ไม่สามารถเรียกข้อมูลจาก AI ได้' });
+        }
+    }
+    
+    async function getPersonalizedFeedback(finalScore, mistakeCount) {
+        const prompt = `นักเรียนเล่นเกมจับคู่ส่วนประกอบคอมพิวเตอร์ จบเกมด้วยคะแนน ${finalScore}/${totalPairs} และตอบผิดไป ${mistakeCount} ครั้ง ช่วยสร้างข้อความให้กำลังใจพร้อมคำแนะนำสั้นๆ ที่เป็นกันเองและสร้างสรรค์สำหรับนักเรียนเป็นภาษาไทย`;
+        try {
+            const result = await fetchWithBackoff({ contents: [{ role: "user", parts: [{ text: prompt }] }] });
+            return result?.candidates?.[0]?.content?.parts?.[0]?.text || "เยี่ยมมาก! พยายามต่อไปนะ";
+        } catch (error) {
+            return "เยี่ยมมาก! คุณทำได้ดีมากครับ";
+        }
+    }
+    
+    // *** NEW: Function to save the game score to Google Sheets ***
+    function saveGameScore(score, mistakeCount) {
+        return new Promise((resolve) => {
+            if (!currentRowInSheet) {
+                console.error("No row number to save score to. Skipping.");
+                return resolve(); // Resolve anyway so the game summary can show
+            }
+
+            const callbackName = 'jsonpScoreCallback' + Date.now();
+            const params = new URLSearchParams({
+                action: 'save_score',
+                row: currentRowInSheet,
+                score: score,
+                mistakes: mistakeCount,
+                callback: callbackName
+            });
+
+            window[callbackName] = function(response) {
+                document.body.removeChild(document.getElementById(callbackName));
+                delete window[callbackName];
+                if (response.status === 'success') {
+                    console.log("Score saved successfully.");
+                } else {
+                    console.error("Failed to save score:", response.message);
+                }
+                resolve(); // Always resolve to not block the UI
+            };
+
+            const script = document.createElement('script');
+            script.id = callbackName;
+            script.src = `${SCRIPT_URL}?${params.toString()}`;
+            script.onerror = () => {
+                 document.body.removeChild(document.getElementById(callbackName));
+                 delete window[callbackName];
+                 console.error("Script error while saving score.");
+                 resolve();
+            };
+            document.body.appendChild(script);
+        });
+    }
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function createBoard() {
+        const gameCards = shuffle([...computerParts.map(p => ({ type: 'emoji', ...p })), ...computerParts.map(p => ({ type: 'name', ...p }))]);
+        gameBoard.innerHTML = '';
+        gameCards.forEach(cardData => {
+            const cardElement = document.createElement('div');
+            cardElement.className = 'card flex items-center justify-center h-24 md:h-28 bg-slate-800 rounded-lg cursor-pointer text-center p-2 border-2 border-slate-700 select-none';
+            cardElement.dataset.id = cardData.id;
+            cardElement.dataset.name = cardData.name;
+            cardElement.innerHTML = cardData.type === 'emoji' ? `<span class="text-4xl md:text-5xl">${cardData.emoji}</span>` : `<span class="text-sm md:text-base">${cardData.name}</span>`;
+            cardElement.addEventListener('click', handleCardClick);
+            gameBoard.appendChild(cardElement);
+        });
+    }
+
+    function handleCardClick(event) {
+        const clickedCard = event.currentTarget;
+        if (lockBoard || clickedCard.classList.contains('selected') || clickedCard.classList.contains('matched')) return;
+        clickedCard.classList.add('selected');
+        selectedCards.push(clickedCard);
+        if (selectedCards.length === 2) checkForMatch();
+    }
+
+    function checkForMatch() {
+        lockBoard = true;
+        const [cardOne, cardTwo] = selectedCards;
+        if (cardOne.dataset.id === cardTwo.dataset.id) {
+            setTimeout(disableCards, 500);
+        } else {
+            mistakes++;
+            mistakesEl.textContent = mistakes;
+            setTimeout(unflipCards, 1000);
+        }
+    }
+
+    function disableCards() {
+        matchedPairs++;
+        scoreEl.textContent = matchedPairs;
+        selectedCards.forEach(card => {
+            card.classList.remove('selected');
+            card.classList.add('matched');
+            card.removeEventListener('click', handleCardClick);
+        });
+        const nameCard = selectedCards.find(c => c.textContent);
+        if (nameCard) {
+            const explainBtn = document.createElement('div');
+            explainBtn.className = 'explain-btn';
+            explainBtn.innerHTML = '✨';
+            explainBtn.title = `อธิบายเกี่ยวกับ ${nameCard.dataset.name}`;
+            explainBtn.onclick = (e) => { e.stopPropagation(); getExplanation(nameCard.dataset.name); };
+            nameCard.appendChild(explainBtn);
+        }
+        resetSelection();
+        checkGameEnd();
+    }
+
+    function unflipCards() {
+        selectedCards.forEach(card => card.classList.add('incorrect'));
+        setTimeout(() => {
+            selectedCards.forEach(card => card.classList.remove('selected', 'incorrect'));
+            resetSelection();
+        }, 500);
+    }
+
+    function resetSelection() {
+        selectedCards = [];
+        lockBoard = false;
+    }
+    
+    // *** UPDATED: Game end logic now saves the score ***
+    async function checkGameEnd() {
+        if (matchedPairs === totalPairs) {
+            const loadingSwal = Swal.fire({ title: 'กำลังบันทึกคะแนนและประมวลผล...', text: 'AI กำลังสร้างคำแนะนำให้คุณ', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            
+            // Save score to Google Sheets
+            await saveGameScore(matchedPairs, mistakes);
+
+            // Get feedback from Gemini
+            const feedback = await getPersonalizedFeedback(matchedPairs, mistakes);
+
+            loadingSwal.close();
+            setTimeout(() => {
+                Swal.fire({
+                    icon: 'success', title: 'ยินดีด้วย! คุณชนะแล้ว',
+                    html: `<p class="text-lg mb-4">${feedback}</p><p>คะแนน: <strong class="text-green-400">${totalPairs}/${totalPairs}</strong></p><p>ตอบผิดทั้งหมด: <strong class="text-red-400">${mistakes}</strong> ครั้ง</p><p class="text-xs text-gray-400 mt-4">คะแนนของคุณถูกบันทึกแล้ว</p>`,
+                    confirmButtonText: 'เล่นอีกครั้ง', allowOutsideClick: false
+                }).then((result) => { if (result.isConfirmed) initGame(); });
+            }, 500);
+        }
+    }
+
+    function initGame() {
+        selectedCards = []; matchedPairs = 0; mistakes = 0; lockBoard = false;
+        scoreEl.textContent = matchedPairs;
+        mistakesEl.textContent = mistakes;
+        createBoard();
+    }
+
+    resetButton.addEventListener('click', initGame);
+    logoutButton.addEventListener('click', showLoginView);
+
+    </script>
+
+</body>
+</html>
+
